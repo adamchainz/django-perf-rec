@@ -332,3 +332,22 @@ def test_multiple_queries():
         )
         == "SELECT ...; UPDATE user SET ..."
     )
+
+
+def test_select_where_in_table():
+    sql = "SELECT id FROM item WHERE id IN cache_item"
+    assert sql_fingerprint(sql) == sql
+
+
+def test_select_where_in_table_and_in_values():
+    sql = "SELECT id FROM item WHERE id IN cache_item AND id IN (1, 2)"
+    assert sql_fingerprint(sql) == (
+        "SELECT id FROM item WHERE id IN cache_item AND id IN (...)"
+    )
+
+
+def test_select_where_in_table_before_comparison():
+    sql = "SELECT id FROM item WHERE id IN cache_item AND id > (3)"
+    assert sql_fingerprint(sql) == (
+        "SELECT id FROM item WHERE id IN cache_item AND id > (#)"
+    )
