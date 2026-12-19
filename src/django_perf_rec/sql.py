@@ -99,11 +99,9 @@ def sql_recursively_simplify(node: TokenList, hide_columns: bool = True) -> None
     if node.tokens[0].value == "WHERE":
         in_token_indices = (i for i, t in enumerate(node.tokens) if t.value == "IN")
         for in_token_index in in_token_indices:
-            parenthesis = next(
-                t
-                for t in node.tokens[in_token_index + 1 :]
-                if isinstance(t, Parenthesis)
-            )
+            _, parenthesis = node.token_next(in_token_index, skip_ws=True, skip_cm=True)
+            if not isinstance(parenthesis, Parenthesis):
+                continue
             if all(
                 getattr(t, "ttype", "") in sql_deletable_tokens
                 for t in parenthesis.tokens[1:-1]
