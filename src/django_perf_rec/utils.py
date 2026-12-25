@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from types import FrameType
 from typing import Any
 
-from django_perf_rec import _HAVE_PYTEST
+from django_perf_rec import _HAVE_PYTEST, pytest_plugin
 from django_perf_rec.types import PerformanceRecord
 
 
@@ -31,9 +31,19 @@ class TestDetails:
 
 def current_test() -> TestDetails:
     """
-    Use a little harmless stack inspection to determine the test that is
-    currently running.
+    Determine the test that is currently running, using the pytest plugin's
+    tracked item when available and falling back to stack inspection.
     """
+    if pytest_plugin.in_pytest and pytest_plugin.current_item is not None:
+        item = pytest_plugin.current_item
+        cls = getattr(item, "cls", None)
+        class_name = cls.__name__ if cls is not None else None
+        return TestDetails(
+            file_path=str(item.path),
+            class_name=class_name,
+            test_name=item.name,
+        )
+
     frame = inspect.currentframe()
     assert frame is not None
     try:
