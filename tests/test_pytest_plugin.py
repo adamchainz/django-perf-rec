@@ -15,3 +15,8 @@ class PytestPluginTests(SimpleTestCase):
         # The test helper should work to ignore it
         with pretend_not_under_pytest():
             assert not pytest_plugin.in_pytest
+
+    def test_current_item(self):
+        assert pytest_plugin.current_item is not None
+        assert pytest_plugin.current_item.name == "test_current_item"
+        assert pytest_plugin.current_item.cls is PytestPluginTests
