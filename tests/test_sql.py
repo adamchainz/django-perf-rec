@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from django_perf_rec.sql import sql_fingerprint
 
 
@@ -183,6 +185,21 @@ def test_update():
     assert (
         sql_fingerprint("UPDATE `table` SET `foo` = 'bar' WHERE `table`.`id` = 1")
         == "UPDATE `table` SET ... WHERE `table`.`id` = #"
+    )
+
+
+@pytest.mark.parametrize(
+    "update,set_keyword,where",
+    [
+        ("UPDATE", "set", "WHERE"),
+        ("update", "SET", "WHERE"),
+        ("UPDATE", "SET", "where"),
+    ],
+)
+def test_update_keyword_case(update, set_keyword, where):
+    assert (
+        sql_fingerprint(f"{update} widgets {set_keyword} label = 1 {where} id = 2")
+        == f"{update} widgets {set_keyword} ... {where} id = #"
     )
 
 
