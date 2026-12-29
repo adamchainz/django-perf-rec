@@ -80,12 +80,12 @@ def sql_recursively_strip(node: TokenList) -> TokenList:
 
 def sql_recursively_simplify(node: TokenList, hide_columns: bool = True) -> None:
     # Erase which fields are being updated in an UPDATE
-    if node.tokens[0].value == "UPDATE":
-        i_set = [i for (i, t) in enumerate(node.tokens) if t.value == "SET"][0]
+    if node.tokens[0].normalized == "UPDATE":
+        i_set = [i for (i, t) in enumerate(node.tokens) if t.normalized == "SET"][0]
         where_indexes = [
             i
             for (i, t) in enumerate(node.tokens)
-            if t.is_group and t.tokens[0].value == "WHERE"
+            if t.is_group and t.tokens[0].normalized == "WHERE"
         ]
         if where_indexes:
             where_index = where_indexes[0]

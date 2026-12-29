@@ -5,6 +5,8 @@ Changelog
 Unreleased
 ----------
 
+* Fix SQL fingerprinting for ``UPDATE`` statements with differently cased keywords.
+
 * Drop Python 3.10 support.
 
 * Support Python 3.15.
